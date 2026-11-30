@@ -313,10 +313,177 @@ st.markdown(
         border-color: #60432b !important;
         color: #fffaf2 !important;
     }
+    .st-key-chat-launcher {
+        bottom: 24px !important;
+        position: fixed !important;
+        right: 24px !important;
+        width: 68px;
+        z-index: 10000;
+    }
+    .st-key-chat-open button {
+        align-items: center;
+        aspect-ratio: 1;
+        background: linear-gradient(145deg, #8c583a, #2c1a12) !important;
+        border: 1px solid rgba(250, 246, 240, 0.4) !important;
+        border-radius: 50% !important;
+        box-shadow: 0 12px 30px rgba(44, 26, 18, 0.28);
+        color: transparent !important;
+        display: flex;
+        font-size: 0 !important;
+        justify-content: center;
+        min-height: 64px !important;
+        padding: 0 !important;
+        transition: box-shadow 180ms ease, transform 180ms ease;
+        width: 64px;
+    }
+    .st-key-chat-open button::before {
+        background:
+            linear-gradient(118deg, transparent 47%, #f7f3ee 49%, #f7f3ee 52%, transparent 54%);
+        border: 1.6px solid #f7f3ee;
+        border-radius: 52% 48% 55% 45%;
+        content: "";
+        height: 29px;
+        transform: rotate(38deg);
+        width: 21px;
+    }
+    .st-key-chat-open button:hover {
+        box-shadow:
+            0 15px 34px rgba(44, 26, 18, 0.32),
+            0 0 0 5px rgba(200, 125, 75, 0.16);
+        transform: translateY(-3px) scale(1.03);
+    }
+    .st-key-chat-open button:focus-visible,
+    .st-key-chat-close button:focus-visible {
+        outline: 3px solid #c87d4b !important;
+        outline-offset: 3px;
+    }
+    .st-key-chat-widget {
+        animation: chat-panel-enter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+        background: rgba(250, 246, 240, 0.96);
+        border: 1px solid rgba(140, 88, 58, 0.28);
+        border-radius: 24px;
+        bottom: 24px !important;
+        box-shadow: 0 24px 64px rgba(44, 26, 18, 0.28);
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+        padding: 12px;
+        position: fixed !important;
+        right: 24px !important;
+        width: min(440px, calc(100vw - 32px));
+        z-index: 10001;
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+    }
+    .st-key-chat-widget-header {
+        background: linear-gradient(120deg, #2c1a12, #493022);
+        border-radius: 17px;
+        color: #faf6f0;
+        margin-bottom: 0.65rem;
+        padding: 0.85rem 0.95rem 0.8rem;
+    }
+    .chat-widget-kicker {
+        color: #e7c7a8;
+        font-size: 0.65rem;
+        font-weight: 750;
+        letter-spacing: 0.13em;
+        margin: 0 0 0.12rem;
+        text-transform: uppercase;
+    }
+    .chat-widget-title {
+        color: #faf6f0;
+        font-family: Georgia, "Times New Roman", ui-serif, serif;
+        font-size: 1.08rem;
+        font-weight: 680;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+        margin: 0;
+    }
+    .chat-widget-status {
+        align-items: center;
+        color: #e8d8c8;
+        display: flex;
+        font-size: 0.69rem;
+        gap: 0.42rem;
+        margin-top: 0.22rem;
+    }
+    .chat-widget-status::before {
+        background: #c87d4b;
+        border-radius: 50%;
+        content: "";
+        height: 7px;
+        width: 7px;
+    }
+    .st-key-chat-close button {
+        background: rgba(250, 246, 240, 0.1) !important;
+        border: 1px solid rgba(250, 246, 240, 0.24) !important;
+        border-radius: 11px !important;
+        color: #faf6f0 !important;
+        font-size: 0.74rem;
+        min-height: 2.25rem !important;
+        padding: 0.35rem 0.55rem !important;
+        white-space: nowrap;
+    }
+    .st-key-chat-close button:hover {
+        background: rgba(250, 246, 240, 0.18) !important;
+        border-color: rgba(250, 246, 240, 0.45) !important;
+    }
+    #stMain div.st-key-chat-widget div.st-key-chat-history {
+        background: rgba(247, 243, 238, 0.82);
+        border: 1px solid rgba(140, 88, 58, 0.14);
+        border-radius: 16px;
+        max-height: clamp(170px, calc(100dvh - 320px), 420px) !important;
+        margin: 0.55rem 0;
+        overflow-y: auto !important;
+    }
+    .st-key-chat-history [data-testid="stVerticalBlockBorderWrapper"] {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+    @keyframes chat-panel-enter {
+        from {
+            opacity: 0;
+            transform: translateY(16px) scale(0.96);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
     @media (max-width: 760px) {
         .block-container { padding: 1.2rem 1rem 3rem; }
         .hero-panel { align-items: flex-start; flex-direction: column; gap: 0.85rem; }
         .hero-label { margin-left: 0; }
+        .st-key-chat-launcher {
+            bottom: 16px !important;
+            right: 16px !important;
+        }
+        .st-key-chat-widget {
+            bottom: 12px !important;
+            left: 12px !important;
+            max-height: calc(100dvh - 24px);
+            right: 12px !important;
+            width: auto;
+        }
+    }
+    @media (max-height: 720px) {
+        #stMain div.st-key-chat-widget div.st-key-chat-history {
+            max-height: 280px !important;
+        }
+    }
+    @media (max-height: 540px) {
+        #stMain div.st-key-chat-widget div.st-key-chat-history {
+            max-height: 170px !important;
+        }
+    }
+    @media (max-height: 480px) {
+        #stMain div.st-key-chat-widget div.st-key-chat-history {
+            max-height: 150px !important;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .st-key-chat-widget { animation: none; }
+        .st-key-chat-open button { transition: none; }
     }
     </style>
     """,
@@ -329,15 +496,26 @@ if "agente_activo" not in st.session_state:
     st.session_state.agente_activo = "coordinador"
 if "pregunta_rapida" not in st.session_state:
     st.session_state.pregunta_rapida = None
+if "chat_abierto" not in st.session_state:
+    st.session_state.chat_abierto = False
 
 
 def seleccionar_agente(agente: str) -> None:
     st.session_state.agente_activo = agente
 
 
+def abrir_chat() -> None:
+    st.session_state.chat_abierto = True
+
+
+def minimizar_chat() -> None:
+    st.session_state.chat_abierto = False
+
+
 def lanzar_ejemplo(agente: str, pregunta: str) -> None:
     st.session_state.agente_activo = agente
     st.session_state.pregunta_rapida = pregunta
+    st.session_state.chat_abierto = True
 
 
 with st.sidebar:
@@ -475,50 +653,6 @@ with st.expander("Capacidades, límites y ejemplos"):
 
 agente = st.session_state.agente_activo
 info = AGENTES_INFO[agente]
-st.divider()
-st.subheader("Conversación")
-st.caption(
-    f"Perfil activo: {info['nombre']}. "
-    "El historial se conserva mientras esta sesión permanezca abierta. "
-    "Desplázate dentro del panel para revisar mensajes anteriores."
-)
-
-pregunta = st.chat_input("Escribe tu consulta sobre SQL, datos, calidad o seguridad...")
-if st.session_state.pregunta_rapida:
-    pregunta = st.session_state.pregunta_rapida
-    st.session_state.pregunta_rapida = None
-
-if pregunta and pregunta.strip():
-    pregunta = pregunta.strip()
-    mensaje_usuario = {"rol": "user", "texto": pregunta, "fallida": False}
-    st.session_state.mensajes.append(mensaje_usuario)
-
-    historial = [
-        mensaje
-        for mensaje in st.session_state.mensajes[:-1]
-        if not mensaje.get("fallida")
-    ]
-    with st.spinner(f"{info['nombre']} está analizando tu consulta..."):
-        try:
-            resultado = responder_pregunta(
-                agente,
-                pregunta,
-                historial=historial,
-            )
-        except Exception as error:
-            mensaje_usuario["fallida"] = True
-            st.error(f"No se pudo completar la consulta: {error}")
-            st.caption("Revisa la configuración de conexiones y vuelve a intentarlo.")
-        else:
-            st.session_state.mensajes.append(
-                {
-                    "rol": "assistant",
-                    "texto": resultado["respuesta"],
-                    "delegados": resultado.get("delegados", []),
-                    "agente": agente,
-                }
-            )
-
 if not st.session_state.mensajes:
     st.markdown("**Prueba con una consulta como estas:**")
     columnas = st.columns(min(3, len(info["ejemplos"])), gap="small")
@@ -532,25 +666,110 @@ if not st.session_state.mensajes:
                 use_container_width=True,
             )
 
-with st.container(height=560, border=True, key="chat-history"):
-    for mensaje in st.session_state.mensajes:
-        rol = mensaje["rol"]
-        with st.chat_message(rol):
-            if rol == "assistant":
-                nombre = AGENTES_INFO.get(mensaje.get("agente", agente), info)["nombre"]
+if st.session_state.chat_abierto:
+    with st.container(key="chat-widget", border=True):
+        with st.container(key="chat-widget-header"):
+            encabezado, acciones = st.columns([4, 2], vertical_alignment="center")
+            with encabezado:
                 st.markdown(
-                    f'<div class="chat-role chat-role-agent">{nombre}</div>',
+                    """
+                    <p class="chat-widget-kicker">CAFÉ ANDINO</p>
+                    <p class="chat-widget-title">Asistente de datos</p>
+                    <div class="chat-widget-status">Consultas de datos · Solo lectura</div>
+                    """,
                     unsafe_allow_html=True,
                 )
-                if mensaje.get("delegados"):
-                    st.caption(f"Consultó a: {' · '.join(mensaje['delegados'])}")
-            else:
+            with acciones:
+                st.button(
+                    "Minimizar",
+                    key="chat-close",
+                    help="Minimizar el asistente",
+                    on_click=minimizar_chat,
+                    use_container_width=True,
+                )
+
+        st.caption(f"Perfil activo: {info['nombre']}")
+        estado_chat = st.empty()
+        area_mensajes = st.empty()
+        pregunta = st.chat_input(
+            "Escribe tu consulta...",
+            key="chat-input",
+            max_chars=4000,
+        )
+
+    if st.session_state.pregunta_rapida:
+        pregunta = st.session_state.pregunta_rapida
+        st.session_state.pregunta_rapida = None
+
+    error_consulta = None
+    if pregunta and pregunta.strip():
+        pregunta = pregunta.strip()
+        mensaje_usuario = {"rol": "user", "texto": pregunta, "fallida": False}
+        st.session_state.mensajes.append(mensaje_usuario)
+        historial = [
+            mensaje
+            for mensaje in st.session_state.mensajes[:-1]
+            if not mensaje.get("fallida")
+        ]
+
+        with estado_chat.container():
+            with st.spinner(f"{info['nombre']} está analizando tu consulta..."):
+                try:
+                    resultado = responder_pregunta(
+                        agente,
+                        pregunta,
+                        historial=historial,
+                    )
+                except Exception as error:
+                    mensaje_usuario["fallida"] = True
+                    error_consulta = str(error)
+                else:
+                    st.session_state.mensajes.append(
+                        {
+                            "rol": "assistant",
+                            "texto": resultado["respuesta"],
+                            "delegados": resultado.get("delegados", []),
+                            "agente": agente,
+                        }
+                    )
+
+    if st.session_state.chat_abierto:
+        with area_mensajes.container(key="chat-history"):
+            if error_consulta:
+                st.error(f"No se pudo completar la consulta: {error_consulta}")
+                st.caption("Revisa la configuración de conexiones y vuelve a intentarlo.")
+            if not st.session_state.mensajes:
                 st.markdown(
-                    '<div class="chat-role chat-role-user">Tú</div>',
-                    unsafe_allow_html=True,
+                    "Escribe una consulta para comenzar. "
+                    "El historial permanecerá disponible mientras esta sesión esté abierta."
                 )
-            st.markdown(mensaje["texto"])
-            if mensaje.get("fallida"):
-                st.caption(
-                    "Este mensaje se conserva en pantalla, pero no se incluirá en el historial."
-                )
+            for mensaje in st.session_state.mensajes:
+                rol = mensaje["rol"]
+                with st.chat_message(rol):
+                    if rol == "assistant":
+                        nombre = AGENTES_INFO.get(mensaje.get("agente", agente), info)["nombre"]
+                        st.markdown(
+                            f'<div class="chat-role chat-role-agent">{nombre}</div>',
+                            unsafe_allow_html=True,
+                        )
+                        if mensaje.get("delegados"):
+                            st.caption(f"Consultó a: {' · '.join(mensaje['delegados'])}")
+                    else:
+                        st.markdown(
+                            '<div class="chat-role chat-role-user">Tú</div>',
+                            unsafe_allow_html=True,
+                        )
+                    st.markdown(mensaje["texto"])
+                    if mensaje.get("fallida"):
+                        st.caption(
+                            "Este mensaje se conserva en pantalla, pero no se incluirá en el historial."
+                        )
+else:
+    with st.container(key="chat-launcher"):
+        st.button(
+            "Abrir asistente de datos",
+            key="chat-open",
+            help="Abrir el asistente de datos",
+            on_click=abrir_chat,
+            use_container_width=True,
+        )
