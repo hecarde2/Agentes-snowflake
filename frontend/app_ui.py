@@ -494,6 +494,8 @@ if "mensajes" not in st.session_state:
     st.session_state.mensajes = []
 if "agente_activo" not in st.session_state:
     st.session_state.agente_activo = "coordinador"
+if "chat-profile-picker" not in st.session_state:
+    st.session_state["chat-profile-picker"] = st.session_state.agente_activo
 if "pregunta_rapida" not in st.session_state:
     st.session_state.pregunta_rapida = None
 if "chat_abierto" not in st.session_state:
@@ -502,6 +504,11 @@ if "chat_abierto" not in st.session_state:
 
 def seleccionar_agente(agente: str) -> None:
     st.session_state.agente_activo = agente
+    st.session_state["chat-profile-picker"] = agente
+
+
+def seleccionar_agente_desde_chat() -> None:
+    st.session_state.agente_activo = st.session_state["chat-profile-picker"]
 
 
 def abrir_chat() -> None:
@@ -513,7 +520,7 @@ def minimizar_chat() -> None:
 
 
 def lanzar_ejemplo(agente: str, pregunta: str) -> None:
-    st.session_state.agente_activo = agente
+    seleccionar_agente(agente)
     st.session_state.pregunta_rapida = pregunta
     st.session_state.chat_abierto = True
 
@@ -689,6 +696,13 @@ if st.session_state.chat_abierto:
                 )
 
         st.caption(f"Perfil activo: {info['nombre']}")
+        st.selectbox(
+            "Cambiar perfil",
+            options=list(AGENTES_INFO),
+            format_func=lambda clave: AGENTES_INFO[clave]["nombre"],
+            key="chat-profile-picker",
+            on_change=seleccionar_agente_desde_chat,
+        )
         estado_chat = st.empty()
         area_mensajes = st.empty()
         pregunta = st.chat_input(

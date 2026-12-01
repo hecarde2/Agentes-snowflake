@@ -92,6 +92,7 @@ class EnrutamientoAgentesTests(unittest.TestCase):
         self.assertIn("requiere coordinar AMBAS especialidades", prompt_final)
         self.assertIn("no entregues ni resumas la opinión de Ingeniería", prompt_final)
         self.assertIn("Solo si la pregunta requiere ambas especialidades", prompt_final)
+        self.assertIn("problema mixto", prompt_final)
 
     @patch.object(app.genai, "Client")
     def test_pregunta_vacia_se_rechaza_antes_de_crear_cliente(self, cliente):

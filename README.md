@@ -12,6 +12,8 @@ Aplicación en español con tres agentes especializados en datos y Snowflake. La
 
 La aplicación incluye una guía de capacidades, límites y ejemplos para los tres agentes. El Coordinador solo responde solicitudes mixtas; si la pregunta corresponde solo a Ingeniería o solo a Auditoría, debe indicarlo y pedirte cambiar al perfil adecuado sin responder la consulta. Los mensajes anteriores de la conversación se comparten con el agente seleccionado para mantener el contexto.
 
+Puedes cambiar el perfil desde las tarjetas de la página o desde **Cambiar perfil** dentro del chat, incluso con el panel abierto.
+
 ## Requisitos
 
 - Python 3.10 o posterior.
