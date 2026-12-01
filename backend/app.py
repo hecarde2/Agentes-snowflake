@@ -525,6 +525,35 @@ SECCIONES_COORDINADOR = (
 )
 
 
+def _es_solicitud_mixta_explicita(pregunta: str) -> bool:
+    return bool(re.search(r"\bmixt[oa]s?\b", pregunta, flags=re.IGNORECASE))
+
+
+def _construir_plan_mixto(opinion_ingenieria: str, opinion_auditoria: str) -> str:
+    return (
+        "## 1. Diagnóstico\n"
+        "La solicitud combina un frente técnico con uno de calidad o seguridad. "
+        "Los análisis disponibles son:\n"
+        f"- Ingeniería SQL y Rendimiento: {opinion_ingenieria}\n"
+        f"- Auditoría (Calidad y Seguridad): {opinion_auditoria}\n\n"
+        "## 2. Impacto\n"
+        "El trabajo debe atender tanto el comportamiento técnico como los controles "
+        "de calidad o seguridad; validar ambos frentes evita que una solución técnica "
+        "deje sin resolver los riesgos de datos o acceso.\n\n"
+        "## 3. Plan de acción\n"
+        "1. **Ingeniería SQL y Rendimiento:** ejecutar el análisis técnico descrito "
+        "arriba y documentar sus hallazgos y validaciones.\n"
+        "2. **Auditoría (Calidad y Seguridad):** ejecutar el análisis de calidad y "
+        "seguridad descrito arriba y documentar controles y hallazgos.\n"
+        "3. **Coordinador:** ordenar las dos líneas de trabajo, resolver dependencias "
+        "y consolidar resultados en un plan único. Si se necesitan datos o estructuras "
+        "concretas, verificarlos antes de recomendar cambios.\n\n"
+        "## 4. Acciones que requieren aprobación humana\n"
+        "No se ejecutó ningún cambio. Una modificación de SQL, datos, permisos, "
+        "políticas o configuración requiere revisión y aprobación humana."
+    )
+
+
 def responder_pregunta(agente_elegido: str, pregunta: str, historial=None) -> dict:
     """
     Función principal que llama el frontend.
@@ -548,17 +577,27 @@ def responder_pregunta(agente_elegido: str, pregunta: str, historial=None) -> di
 
     # --- Agente Coordinador: consulta a los especialistas y consolida lo pertinente ---
     if agente == "coordinador":
+        solicitud_mixta_explicita = _es_solicitud_mixta_explicita(pregunta)
+        historial_coordinacion = (
+            [
+                mensaje
+                for mensaje in historial or []
+                if isinstance(mensaje, dict) and mensaje.get("rol") == "user"
+            ]
+            if solicitud_mixta_explicita
+            else historial
+        )
         opinion_ing = _consultar_agente(
             cliente,
             "ingenieria",
             "El Coordinador te pide analizar la parte técnica, SQL o rendimiento:\n" + pregunta,
-            historial=historial,
+            historial=historial_coordinacion,
         )
         opinion_aud = _consultar_agente(
             cliente,
             "auditoria",
             "El Coordinador te pide analizar la parte de calidad de datos o seguridad:\n" + pregunta,
-            historial=historial,
+            historial=historial_coordinacion,
         )
 
         secciones = "\n".join(f"- {s}" for s in SECCIONES_COORDINADOR)
@@ -566,24 +605,42 @@ def responder_pregunta(agente_elegido: str, pregunta: str, historial=None) -> di
             f"Pregunta del usuario: {pregunta}\n\n"
             f"--- OPINIÓN AGENTE INGENIERÍA SQL ---\n{opinion_ing}\n\n"
             f"--- OPINIÓN AGENTE AUDITORÍA ---\n{opinion_aud}\n\n"
-            "Primero determina si la solicitud requiere coordinar AMBAS especialidades. "
-            "Si el usuario pide explícitamente coordinar, dividir o planear un problema mixto "
-            "que incluya un aspecto técnico y otro de calidad o seguridad, trátalo como mixto "
-            "y no lo derives a una sola especialidad. "
-            "Si la pregunta corresponde solo a SQL, consultas, esquemas, cargas, automatización o rendimiento, "
-            "no respondas la consulta, no entregues ni resumas la opinión de Ingeniería y no uses las cuatro secciones. "
-            "Responde únicamente: 'No soy el agente adecuado para esta solicitud. Corresponde al Agente Ingeniería SQL y Rendimiento. "
-            "Cambia a ese perfil; usa el Coordinador solo si necesitas combinar varias áreas.' "
-            "Si corresponde solo a calidad o seguridad, aplica el mismo rechazo y deriva al Agente Auditoría (Calidad y Seguridad). "
-            "Si está fuera del alcance de Café Andino, sus datos o Snowflake, recházala brevemente sin solución sustantiva. "
-            "Solo si la pregunta requiere ambas especialidades, consolida sus análisis pertinentes sin contradicciones "
-            "en EXACTAMENTE estas 4 secciones obligatorias (usa encabezados Markdown '##'):\n"
-            f"{secciones}\n"
-            "En '3. Plan de acción' asigna cada paso al especialista pertinente o al equipo humano; no fuerces la participación de ambos. "
-            "En '4. Acciones que requieren aprobación humana' lista todo lo que NO se ejecuta sin un humano. "
-            "No inventes datos; marca lo que no se pudo verificar."
+            + (
+                "El usuario ha identificado explícitamente un problema mixto. No vuelvas "
+                "a clasificarlo ni lo derives a un especialista: desglosa el trabajo en "
+                "subtareas de Ingeniería y Auditoría, y ordénalas con sus dependencias. "
+                "Responde en EXACTAMENTE estas cuatro secciones Markdown:\n"
+                f"{secciones}\n"
+                "No inventes datos ni afirmes que se ejecutaron cambios."
+                if solicitud_mixta_explicita
+                else (
+                    "Determina si la solicitud requiere coordinar ambas especialidades. "
+                    "Si corresponde solo a SQL, consultas, esquemas, cargas, automatización "
+                    "o rendimiento, no respondas la consulta y deriva a Ingeniería SQL y "
+                    "Rendimiento. Si corresponde solo a calidad o seguridad, deriva a "
+                    "Auditoría (Calidad y Seguridad). Si está fuera del alcance de Café "
+                    "Andino, sus datos o Snowflake, recházala brevemente sin solución "
+                    "sustantiva. Solo si requiere ambas especialidades, consolida sus "
+                    "análisis pertinentes, sin inventar datos ni afirmar que se ejecutaron "
+                    "cambios, en EXACTAMENTE estas cuatro secciones Markdown:\n"
+                    f"{secciones}\n"
+                    "En el plan asigna cada paso al especialista pertinente o al equipo "
+                    "humano, y señala las aprobaciones requeridas."
+                )
+            )
         )
-        respuesta_final = _consultar_agente(cliente, "coordinador", prompt_final, historial=historial)
+        respuesta_final = _consultar_agente(
+            cliente,
+            "coordinador",
+            prompt_final,
+            historial=historial_coordinacion,
+        )
+        if solicitud_mixta_explicita and re.search(
+            r"no soy el agente adecuado|corresponde al agente|cambia a ese perfil",
+            respuesta_final,
+            flags=re.IGNORECASE,
+        ):
+            respuesta_final = _construir_plan_mixto(opinion_ing, opinion_aud)
 
         return {
             "respuesta": respuesta_final,

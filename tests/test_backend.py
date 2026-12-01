@@ -89,10 +89,50 @@ class EnrutamientoAgentesTests(unittest.TestCase):
             )
         )
         prompt_final = consultar_agente.call_args.args[2]
-        self.assertIn("requiere coordinar AMBAS especialidades", prompt_final)
-        self.assertIn("no entregues ni resumas la opinión de Ingeniería", prompt_final)
-        self.assertIn("Solo si la pregunta requiere ambas especialidades", prompt_final)
+        self.assertIn("El usuario ha identificado explícitamente un problema mixto", prompt_final)
         self.assertIn("problema mixto", prompt_final)
+
+    @patch.object(
+        app,
+        "_consultar_agente",
+        side_effect=[
+            "Revisar SQL y medir rendimiento.",
+            "Validar calidad y controles de acceso.",
+            "No soy el agente adecuado para esta solicitud. Cambia a ese perfil.",
+        ],
+    )
+    @patch.object(app.genai, "Client")
+    @patch.object(app, "_clave_gemini", return_value="clave-de-prueba")
+    def test_coordinador_desglosa_solicitud_mixta_aunque_modelo_la_derive(
+        self, _clave, cliente, consultar_agente
+    ):
+        historial = [
+            {"rol": "user", "texto": "Divide un problema mixto en subtareas."},
+            {
+                "rol": "assistant",
+                "texto": "No soy el agente adecuado. Cambia al perfil de Ingeniería.",
+            },
+        ]
+
+        resultado = app.responder_pregunta(
+            "coordinador",
+            "Divide un problema mixto (rendimiento + calidad + seguridad) en subtareas.",
+            historial,
+        )
+
+        self.assertIn("## 3. Plan de acción", resultado["respuesta"])
+        self.assertIn("Ingeniería SQL y Rendimiento", resultado["respuesta"])
+        self.assertIn("Auditoría (Calidad y Seguridad)", resultado["respuesta"])
+        self.assertNotIn("No soy el agente adecuado", resultado["respuesta"])
+        self.assertEqual(len(consultar_agente.call_args_list), 3)
+        self.assertEqual(
+            consultar_agente.call_args_list[0].kwargs["historial"],
+            [{"rol": "user", "texto": "Divide un problema mixto en subtareas."}],
+        )
+        self.assertEqual(
+            consultar_agente.call_args_list[2].kwargs["historial"],
+            [{"rol": "user", "texto": "Divide un problema mixto en subtareas."}],
+        )
 
     @patch.object(app.genai, "Client")
     def test_pregunta_vacia_se_rechaza_antes_de_crear_cliente(self, cliente):
